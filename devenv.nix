@@ -25,6 +25,7 @@ let
     fcgi
     libgee
     ctpl
+    template-glib
     json-glib
     libmemcached
     discount
