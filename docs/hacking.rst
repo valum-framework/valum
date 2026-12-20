@@ -4,6 +4,33 @@ Hacking
 This document addresses hackers who wants to get involved in the framework
 development.
 
+Development environment
+-----------------------
+
+The repository ships a `devenv`_ environment with every build and test
+dependency, including those of the examples. With `Nix`_ and devenv installed:
+
+::
+
+    devenv shell          # enter the environment
+    valum-build           # configure (if needed) and build into build/
+    valum-test            # run the test suite
+    valum-test-valgrind   # run the test suite under valgrind, like the CI
+
+    devenv test           # build and test in one step, from outside the shell
+
+Extra Meson options go to ``valum-setup``, which configures ``build/``:
+
+::
+
+    valum-setup -D enable_examples=true
+
+Each checkout, including each Git worktree, gets its own ``build/`` and
+``.devenv/`` directories, so several can be worked on side by side.
+
+.. _devenv: https://devenv.sh
+.. _Nix: https://nixos.org
+
 Code conventions
 ----------------
 

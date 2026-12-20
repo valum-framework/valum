@@ -82,6 +82,11 @@ license, so anyone can use or contribute to the framework.
  5. make a pull request of your amazing changes
  6. let everyone enjoy :)
 
+A ready-to-use [devenv](https://devenv.sh) environment is included: run
+`devenv shell`, then `valum-build` and `valum-test`. See the
+[hacking guide](https://valum-framework.readthedocs.io/en/latest/hacking.html)
+for details.
+
 We use [semantic versioning](http://semver.org/), so make sure that your
 changes
 
