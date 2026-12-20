@@ -51,7 +51,11 @@ in
     '';
     # Extra meson options pass through, e.g. `valum-setup -D enable_examples=true`
     valum-setup.exec = ''
-      meson setup "$@" build
+      if [ -d build ]; then
+        meson setup --reconfigure "$@" build
+      else
+        meson setup "$@" build
+      fi
     '';
     valum-build.exec = ''
       [ -d build ] || valum-setup
