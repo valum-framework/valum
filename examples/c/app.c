@@ -15,10 +15,26 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Valum is written in Vala, which compiles to C: the very same API can be
+ * used from plain C through the generated 'valum.h' and 'vsgi.h' headers.
+ *
+ *   ./build/examples/c/c
+ *
+ * then open http://127.0.0.1:3003/.
+ */
+
 #include <libsoup/soup.h>
 #include <vsgi.h>
 #include <valum.h>
 
+/*
+ * Handler for 'GET /'.
+ *
+ * Vala delegates map to a function pointer followed by a 'user_data'
+ * argument, so 'next' comes with 'next_user_data'. Errors are reported
+ * through the trailing 'GError **' argument and a FALSE return value.
+ */
 static gboolean
 home_handler (VSGIRequest        *req,
               VSGIResponse       *res,
@@ -35,16 +51,22 @@ home_handler (VSGIRequest        *req,
 int
 main (int argc, char** argv)
 {
-	g_autoptr (ValumRouter) app;
-	g_autoptr (VSGIServer) server;
+	/* g_autoptr() unrefs the objects when they get out of scope */
+	g_autoptr (ValumRouter) app = NULL;
+	g_autoptr (VSGIServer) server = NULL;
 	gint ret;
 
 	app = valum_router_new ();
 
+	/* the last three arguments are the handler's user data, its destroy
+	 * notify and an optional route name */
 	valum_router_get (app, "/", home_handler, NULL, NULL, NULL);
 
+	/* load the 'http' server implementation and set its 'handler' property,
+	 * the property list is NULL-terminated like g_object_new() */
 	server = vsgi_server_new ("http", "handler", app, NULL);
 
+	/* parse the command line (see '--help') and serve until interrupted */
 	ret = vsgi_server_run (server, argv, argc);
 
 	return ret;
