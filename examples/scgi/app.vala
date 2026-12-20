@@ -15,6 +15,20 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * The same 'Hello world!' application, served through SCGI.
+ *
+ * SCGI is a simpler alternative to FastCGI: a long-running process receives
+ * the requests from the web server over a socket. Build with
+ * '-D enable_examples=true' into the 'build' directory and, from the root
+ * of the source tree, run:
+ *
+ *   lighttpd -D -f examples/scgi/lighttpd.conf
+ *
+ * then open http://127.0.0.1:3003/. lighttpd spawns the application itself
+ * ('bin-path'); it can also be started on its own, see '--help'.
+ */
+
 using Valum;
 using Valum.ContentNegotiation;
 using VSGI;
@@ -22,6 +36,8 @@ using VSGI;
 public int main (string[] args) {
 	var app = new Router ();
 
+	// 'basic' turns thrown status codes into HTTP responses and 'accept'
+	// negotiates the 'Content-Type' of the response
 	app.use (basic ());
 	app.use (accept ("text/plain"));
 
@@ -29,5 +45,7 @@ public int main (string[] args) {
 		return res.expand_utf8 ("Hello world!");
 	});
 
+	// load the 'scgi' server implementation and run it with the command-line
+	// arguments
 	return Server.@new ("scgi", handler: app).run (args);
 }
