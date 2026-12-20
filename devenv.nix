@@ -19,8 +19,6 @@ let
   ];
 
   # Extra libraries for -D enable_examples=true (mirrors CI).
-  # Note: examples/markdown targets discount 2.x (MKD_EMBED); nixpkgs ships
-  # discount 3.x, so that example does not compile here.
   exampleLibraries = with pkgs; [
     fcgi
     libgee

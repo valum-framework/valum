@@ -28,101 +28,123 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+/*
+ * Bindings for the discount 3 API ('mkdio.h'): processing flags are an
+ * opaque set (mkd_flag_t) instead of a bit mask.
+ */
 [CCode (cheader_filename = "mkdio.h")]
 namespace Markdown
 {
-	[CCode (cname = "mkd_callback_t", has_target = false)]
-	public delegate string Callback<T> (string str, int size, T user_data);
-	[CCode (cname = "mkd_free_t", has_target = false)]
-	public delegate void FreeCallback<T> (string str, int size, T user_data);
-	[CCode (cname = "mkd_sta_t", has_target = false)]
-	public delegate int StringToAnchorCallback<T> (int outchar, T @out);
-
 	public void initialize ();
-	public void with_html5_tags ();
-	public void shlib_destructor ();
-	public char[] markdown_version;
+
+	[CCode (cname = "markdown_version", array_length = false)]
+	public char[] version;
+
+	/**
+	 * Processing flags, to be set in a {@link Flags} set.
+	 */
+	[CCode (cname = "int", cprefix = "MKD_", has_type_id = false)]
+	public enum Flag
+	{
+		NOLINKS,
+		NOIMAGE,
+		NOPANTS,
+		NOHTML,
+		NORMAL_LISTITEM,
+		TAGTEXT,
+		NO_EXT,
+		EXPLICITLIST,
+		CDATA,
+		NOSUPERSCRIPT,
+		STRICT,
+		NOTABLES,
+		NOSTRIKETHROUGH,
+		@1_COMPAT,
+		TOC,
+		AUTOLINK,
+		NOHEADER,
+		TABSTOP,
+		SAFELINK,
+		NODIVQUOTE,
+		NOALPHALIST,
+		EXTRA_FOOTNOTE,
+		NOSTYLE,
+		DLDISCOUNT,
+		DLEXTRA,
+		FENCEDCODE,
+		IDANCHOR,
+		GITHUBTAGS,
+		URLENCODEDANCHOR,
+		LATEX,
+		ALT_AS_TITLE,
+		EXTENDED_ATTR,
+		HTML5
+	}
+
+	/**
+	 * A set of {@link Flag}.
+	 */
+	[Compact]
+	[CCode (cname = "mkd_flag_t", cprefix = "mkd_", free_function = "mkd_free_flags")]
+	public class Flags
+	{
+		[CCode (cname = "mkd_flags")]
+		public Flags ();
+		[CCode (cname = "mkd_copy_flags")]
+		public Flags copy ();
+		[CCode (cname = "mkd_flag_isset")]
+		public bool is_set (Flag flag);
+		[CCode (cname = "mkd_set_flag_num")]
+		public void set (Flag flag);
+		[CCode (cname = "mkd_clr_flag_num")]
+		public void clear (Flag flag);
+		/**
+		 * Set flags by name, e.g. "fencedcode,toc".
+		 *
+		 * @return the first unknown name, or null on success
+		 */
+		[CCode (cname = "mkd_set_flag_string")]
+		public unowned string? set_from_string (string names);
+	}
 
 	[Compact]
 	[CCode (cname = "MMIOT", cprefix = "mkd_", free_function = "mkd_cleanup")]
 	public class Document
 	{
 		[CCode (cname = "mkd_in")]
-		public Document.from_in (GLib.FileStream file, DocumentFlags flags);
+		public Document.from_in (GLib.FileStream file, Flags? flags);
 		[CCode (cname = "mkd_string")]
-		public Document.from_string (uint8[] doc, DocumentFlags flags);
-
+		public Document.from_string (string doc, int size, Flags? flags);
 		[CCode (cname = "gfm_in")]
-		public Document.from_gfm_in (GLib.FileStream file, DocumentFlags flags);
+		public Document.from_gfm_in (GLib.FileStream file, Flags? flags);
 		[CCode (cname = "gfm_string")]
-		public Document.from_gfm_string (uint8[] doc, DocumentFlags flags);
+		public Document.from_gfm_string (string doc, int size, Flags? flags);
 
 		public void basename (string @base);
+		public bool compile (Flags? flags);
 
-		public bool compile (DocumentFlags flags);
-		public void cleanup ();
-
-		public int dump (GLib.FileStream file, DocumentFlags flags, string title);
+		public int dump (GLib.FileStream file, Flags? flags, string title);
 		[CCode (cname = "markdown")]
-		public int markdown (GLib.FileStream file, DocumentFlags flags);
-		public static int line (uint8[] buffer, out string @out, DocumentFlags flags);
-		public static void string_to_anchor<T> (uint8[] buffer, StringToAnchorCallback<T> sta, T @out, DocumentFlags flags);
-		public int xhtmlpage (DocumentFlags flags, GLib.FileStream file);
+		public int markdown (GLib.FileStream file, Flags? flags);
+		public int xhtmlpage (Flags? flags, GLib.FileStream file);
 
-		public unowned string doc_title ();
-		public unowned string doc_author ();
-		public unowned string doc_date ();
+		public unowned string? doc_title ();
+		public unowned string? doc_author ();
+		public unowned string? doc_date ();
 
-		public int document (out unowned string text);
-		public int toc (out unowned string @out);
-		public int css (out unowned string @out);
-		public static int xml (uint8[] buffer, out string @out);
+		/**
+		 * Get the HTML of a compiled document, owned by the document.
+		 *
+		 * @return the length of the HTML, or -1 on error
+		 */
+		public int document ([CCode (type = "char**")] out unowned string text);
+		public int toc ([CCode (type = "char**")] out unowned string text);
+		public int css ([CCode (type = "char**")] out unowned string text);
 
 		public int generatehtml (GLib.FileStream file);
 		public int generatetoc (GLib.FileStream file);
-		public static int generatexml (uint8[] buffer, GLib.FileStream file);
 		public int generatecss (GLib.FileStream file);
-		public static int generateline (uint8[] buffer, GLib.FileStream file, DocumentFlags flags);
-
-		public void e_url (Callback callback);
-		public void e_flags (Callback callback);
-		public void e_free (FreeCallback callback);
-		public void e_data<T> (T user_data);
-
-		public static void mmiot_flags (GLib.FileStream file, Document document, bool htmlplease);
-		public static void flags_are (GLib.FileStream file, DocumentFlags flags, bool htmlplease);
 
 		public void ref_prefix (string prefix);
-	}
-
-	[Flags]
-	[CCode (cprefix = "MKD_")]
-	public enum DocumentFlags
-	{
-		NOLINKS,
-		NOIMAGE,
-		NOPANTS,
-		NOHTML,
-		STRICT,
-		TAGTEXT,
-		NO_EXT,
-		NOEXT,
-		CDATA,
-		NOSUPERSCRIPT,
-		NORELAXED,
-		NOTABLES,
-		NOSTRIKETHROUGH,
-		TOC,
-		@1_COMPAT,
-		AUTOLINK,
-		SAFELINK,
-		NOHEADER,
-		TABSTOP,
-		NODIVQUOTE,
-		NOALPHALIST,
-		NODLIST,
-		EXTRA_FOOTNOTE,
-		NOSTYLE,
-		EMBED
 	}
 }
