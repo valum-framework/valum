@@ -72,7 +72,7 @@ namespace Valum.ContentNegotiation {
 	public HandlerCallback negotiate (string                        header_name,
 	                                  string                        expectations,
 	                                  owned ForwardCallback<string> forward = Valum.forward,
-	                                  EqualFunc<string>             match   = (EqualFunc<string>) Soup.str_case_equal) {
+	                                  EqualFunc<string>             match   = (EqualFunc<string>) str_case_equal) {
 		var _expectations = Soup.header_parse_quality_list (expectations, null);
 		return (req, res, next, ctx) => {
 			var header = req.headers.get_list (header_name);
@@ -83,7 +83,7 @@ namespace Valum.ContentNegotiation {
 
 			if (_expectations.length () > 1) {
 				var vary = res.headers.get_list ("Vary") ??  "";
-				if (Soup.header_parse_list (vary).find_custom (header_name, (a, b) => { return Soup.str_case_equal (a, b) ? 0 : 1; }) == null) {
+				if (Soup.header_parse_list (vary).find_custom (header_name, (a, b) => { return str_case_equal (a, b) ? 0 : 1; }) == null) {
 					res.headers.append ("Vary", header_name);
 				}
 			}
@@ -97,7 +97,7 @@ namespace Valum.ContentNegotiation {
 			SList<string> unacceptable;
 			foreach (var accepted in Soup.header_parse_quality_list (header, out unacceptable)) {
 				foreach (var expectation in _expectations) {
-					if (unacceptable.find_custom (expectation, (a, b) => { return Soup.str_case_equal (a, b) ? 0 : 1; }) == null) {
+					if (unacceptable.find_custom (expectation, (a, b) => { return str_case_equal (a, b) ? 0 : 1; }) == null) {
 						var current_qvalue = _qvalue_for_param (header, accepted) * _qvalue_for_param (expectations, expectation);
 						if (match (accepted, expectation) && current_qvalue > best_qvalue) {
 							best_expectation = expectation;
@@ -140,7 +140,7 @@ namespace Valum.ContentNegotiation {
 			var type         = @value.slice (0, @value.index_of_char ('/'));
 
 			// check the type
-			if (pattern_type != "*" && !Soup.str_case_equal (pattern_type, type)) {
+			if (pattern_type != "*" && !str_case_equal (pattern_type, type)) {
 				return false;
 			}
 
@@ -153,7 +153,7 @@ namespace Valum.ContentNegotiation {
 				var accepted = false;
 
 				foreach (var subtype in subtypes) {
-					accepted |= pattern_subtype == "*" || Soup.str_case_equal (pattern_subtype, subtype);
+					accepted |= pattern_subtype == "*" || str_case_equal (pattern_subtype, subtype);
 				}
 
 				// one accepted subtype could not be satisfied
@@ -181,13 +181,13 @@ namespace Valum.ContentNegotiation {
 			HashTable<string, string> @params;
 			var content_type   = res.headers.get_content_type (out @params) ?? "application/octet-stream";
 			if (@params == null) {
-				@params = new HashTable<string, string> ((GLib.HashFunc<string>) Soup.str_case_hash,
-				                                         (GLib.EqualFunc<string>) Soup.str_case_equal);
+				@params = new HashTable<string, string> ((GLib.HashFunc<string>) str_case_hash,
+				                                         (GLib.EqualFunc<string>) str_case_equal);
 			}
 			@params["charset"] = charset;
 			res.headers.set_content_type (content_type, @params);
 			return forward (req, res, next, ctx, charset);
-		}, (a, b) => { return a == "*" || Soup.str_case_equal (a, b); });
+		}, (a, b) => { return a == "*" || str_case_equal (a, b); });
 	}
 
 	/**
@@ -220,9 +220,9 @@ namespace Valum.ContentNegotiation {
 			}
 		}, (a, b) => {
 			return a == "*"                            ||
-			       Soup.str_case_equal (a, b)          ||
-			       Soup.str_case_equal ("identity", b) ||
-			       (a.has_prefix ("x-") && Soup.str_case_equal (a[2:a.length], b));
+			       str_case_equal (a, b)          ||
+			       str_case_equal ("identity", b) ||
+			       (a.has_prefix ("x-") && str_case_equal (a[2:a.length], b));
 		});
 	}
 
@@ -245,10 +245,10 @@ namespace Valum.ContentNegotiation {
 			return forward (req, res, next, ctx, encoding);
 		}, (a, b) => {
 			return a == "*"                            ||
-			       Soup.str_case_equal (a, b)          ||
-			       Soup.str_case_equal ("identity", b) ||
-			       Soup.str_case_equal ("chunked", b)  || // always acceptable
-			       (a.has_prefix ("x-") && Soup.str_case_equal (a[2:a.length], b));
+			       str_case_equal (a, b)          ||
+			       str_case_equal ("identity", b) ||
+			       str_case_equal ("chunked", b)  || // always acceptable
+			       (a.has_prefix ("x-") && str_case_equal (a[2:a.length], b));
 		});
 	}
 
@@ -269,8 +269,8 @@ namespace Valum.ContentNegotiation {
 				return true;
 			// exclude the regional part
 			if (a.contains ("-"))
-				return Soup.str_case_equal (a.split ("-", 2)[0], b);
-			return Soup.str_case_equal (a, b);
+				return str_case_equal (a.split ("-", 2)[0], b);
+			return str_case_equal (a, b);
 		});
 	}
 

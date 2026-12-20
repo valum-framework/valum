@@ -46,21 +46,21 @@ Tricky stuff
 ------------
 
 Most of HTTP/1.1 specification is case-insensitive, in these cases,
-:valadoc:`libsoup-2.4/Soup.str_case_equal` must be used to perform comparisons.
+:valadoc:`valum-0.4/Valum.str_case_equal` must be used to perform comparisons.
 
 Try to stay by the book and read carefully the specification to ensure that the
 framework is semantically correct. In particular, the following points:
 
 -  choice of a status code
 -  method is case-sensitive
--  URI and query are automatically decoded by :valadoc:`libsoup-2.4/Soup.URI`
+-  URI and query are automatically decoded by :valadoc:`glib-2.0/GLib.Uri`
 -  headers and their parameters are case-insensitive
 -  ``\r\n`` are used as newlines
--  do not handle ``Transfer-Encoding``, except for the libsoup-2.4
+-  do not handle ``Transfer-Encoding``, except for the libsoup-3.0
    implementation with ``steal_connection``: at this level, it's up to the HTTP
    server to perform the transformation
 
-The framework should rely as much as possible upon libsoup-2.4 to ensure
+The framework should rely as much as possible upon libsoup-3.0 to ensure
 consistent and correct behaviours.
 
 Coverage

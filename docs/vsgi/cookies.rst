@@ -4,19 +4,19 @@ Cookies
 Cookies are stored in :doc:`request` and :doc:`response` headers as
 part of the HTTP protocol.
 
-Utilities are provided to perform basic operations based on :valadoc:`libsoup-2.4/Soup.Cookie`
-as those provided by libsoup-2.4 requires a :valadoc:`libsoup-2.4/Soup.Message`,
+Utilities are provided to perform basic operations based on :valadoc:`libsoup-3.0/Soup.Cookie`
+as those provided by libsoup-3.0 requires a :valadoc:`libsoup-3.0/Soup.Message`,
 which is not common to all implementations.
 
 -  extract cookies from request headers
 -  find a cookie by its name
--  marshall cookies for request or response headers (provided by libsoup-2.4)
+-  marshall cookies for request or response headers (provided by libsoup-3.0)
 
 Extract cookies
 ---------------
 
 Cookies can be extracted as a singly-linked list from a :doc:`request` or
-:doc:`response` their order of appearance (see :valadoc:`libsoup-2.4/Soup.MessageHeaders.get_list`
+:doc:`response` their order of appearance (see :valadoc:`libsoup-3.0/Soup.MessageHeaders.get_list`
 for more details).
 
 The ``Request.cookies`` property will extract cookies from the ``Cookie``
@@ -74,7 +74,7 @@ If it's signed (recommended for sessions), the equivalent
 Marshall a cookie
 -----------------
 
-libsoup-2.4 provides a complete implementation with the :valadoc:`libsoup-2.4/Soup.Cookie`
+libsoup-3.0 provides a complete implementation with the :valadoc:`libsoup-3.0/Soup.Cookie`
 class to represent and marshall cookies for both request and response headers.
 
 The newly created cookie can be sent by adding a ``Set-Cookie`` header in the

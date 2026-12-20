@@ -59,7 +59,7 @@ namespace Valum {
 	                                  uint                          skip   = 2) {
 		return (req, res, next, stack) => {
 			var expected_labels = expected_subdomain.split (".");
-			var labels          = extract_subdomains (req.uri.host, skip);
+			var labels          = extract_subdomains (req.uri.get_host () ?? "", skip);
 			if (expected_labels.length > labels.length) {
 				return next ();
 			}

@@ -72,7 +72,7 @@ the first argument and the expectation is the second.
 .. warning::
 
     Most of the HTTP/1.1 specification about headers is case-insensitive, use
-    :valadoc:`libsoup-2.4/Soup.str_case_equal` to perform comparisons.
+    :valadoc:`valum-0.4/Valum.str_case_equal` to perform comparisons.
 
 ::
 
@@ -80,7 +80,7 @@ the first argument and the expectation is the second.
                         "text/xhtml",
                         () => { return true; },
                         (a, b) => {
-        return a == "*" || Soup.str_case_equal (a, b);
+        return a == "*" || Valum.str_case_equal (a, b);
     });
 
 Helpers

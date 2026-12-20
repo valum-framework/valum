@@ -90,7 +90,7 @@ For all other domains, the message will be used as a ``text/plain`` payload
 encoded with ``UTF-8``.
 
 The approach taken by Valum is to support at least all status defined by
-libsoup-2.4 and those defined in RFC documents. If anything is missing, you can
+libsoup-3.0 and those defined in RFC documents. If anything is missing, you can
 add it and submit us a pull request.
 
 Informational (1xx)

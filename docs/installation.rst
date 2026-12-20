@@ -76,7 +76,7 @@ Note that due to Meson design, dependencies must be explicitly provided.
     glib = dependency('glib-2.0')
     gobject = dependency('gobject-2.0')
     gio = dependency('gio-2.0')
-    soup = dependency('libsoup-2.4')
+    soup = dependency('libsoup-3.0')
     vsgi = subproject('valum').get_variable('vsgi_dep')
     valum = subproject('valum').get_variable('valum_dep')
 
@@ -189,13 +189,13 @@ The following dependencies are minimal to build the framework under Ubuntu
 +--------------+----------+
 | ninja        | >=1.6.0  |
 +--------------+----------+
-| glib-2.0     | >=2.56   |
+| glib-2.0     | >=2.66   |
 +--------------+----------+
-| gio-2.0      | >=2.56   |
+| gio-2.0      | >=2.66   |
 +--------------+----------+
-| gio-unix-2.0 | >=2.56   |
+| gio-unix-2.0 | >=2.66   |
 +--------------+----------+
-| libsoup-2.4  | >=2.62   |
+| libsoup-3.0  | >=3.0    |
 +--------------+----------+
 
 You can also install additional dependencies to build the examples, you will

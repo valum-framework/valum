@@ -98,7 +98,7 @@ namespace Valum.Static {
 				                                 FileQueryInfoFlags.NONE);
 
 				var etag          = file_info.get_etag ();
-				var last_modified = file_info.get_modification_time ();
+				var last_modified = file_info.get_modification_date_time ();
 
 				if (etag != null && ServeFlags.ENABLE_ETAG in serve_flags) {
 					if (etag == req.headers.get_one ("If-None-Match"))
@@ -106,11 +106,12 @@ namespace Valum.Static {
 					res.headers.replace ("ETag", etag);
 				}
 
-				else if (last_modified.tv_sec > 0 && ServeFlags.ENABLE_LAST_MODIFIED in serve_flags) {
+				else if (last_modified != null && last_modified.to_unix () > 0 && ServeFlags.ENABLE_LAST_MODIFIED in serve_flags) {
 					var if_modified_since = req.headers.get_one ("If-Modified-Since");
-					if (if_modified_since != null && new Soup.Date.from_string (if_modified_since).to_timeval ().tv_sec >= last_modified.tv_sec)
+					var if_modified_since_date = if_modified_since == null ? null : Soup.date_time_new_from_http_string (if_modified_since);
+					if (if_modified_since_date != null && if_modified_since_date.to_unix () >= last_modified.to_unix ())
 						throw new Redirection.NOT_MODIFIED ("");
-					res.headers.replace ("Last-Modified", new Soup.Date.from_time_t (last_modified.tv_sec).to_string (Soup.DateFormat.HTTP));
+					res.headers.replace ("Last-Modified", Soup.date_time_to_string (last_modified, Soup.DateFormat.HTTP));
 				}
 
 				var file_read_stream = file.read ();
@@ -129,9 +130,9 @@ namespace Valum.Static {
 
 				if (uncertain) {
 					res.headers.append ("Warning", "%u, %s, \"%s\", \"%s\"".printf (199,
-					                                                                req.uri.host + (req.uri.uses_default_port () ? "" : ":" + req.uri.port.to_string ()),
+					                                                                uri_authority (req.uri),
 					                                                                "The 'Content-Type' header could not be infered with certainty.",
-					                                                                new Soup.Date.from_now (0).to_string (Soup.DateFormat.HTTP)));
+					                                                                Soup.date_time_to_string (new DateTime.now_utc (), Soup.DateFormat.HTTP)));
 				}
 
 				return forward (req, res, () => {
@@ -231,9 +232,9 @@ namespace Valum.Static {
 
 			if (uncertain) {
 				res.headers.append ("Warning", "%u, %s, \"%s\", \"%s\"".printf (199,
-				                                                                req.uri.host + (req.uri.uses_default_port () ? "" : ":" + req.uri.port.to_string ()),
+				                                                                uri_authority (req.uri),
 				                                                                "The 'Content-Type' header could not be infered with certainty.",
-				                                                                new Soup.Date.from_now (0).to_string (Soup.DateFormat.HTTP)));
+				                                                                Soup.date_time_to_string (new DateTime.now_utc (), Soup.DateFormat.HTTP)));
 			}
 
 			return forward (req, res, () => {

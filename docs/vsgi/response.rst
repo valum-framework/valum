@@ -8,8 +8,8 @@ asynchronous I/O.
 Status
 ------
 
-The response status can be set with the ``status`` property. libsoup-2.4
-provides an enumeration in :valadoc:`libsoup-2.4/Soup.Status` for that purpose.
+The response status can be set with the ``status`` property. libsoup-3.0
+provides an enumeration in :valadoc:`libsoup-3.0/Soup.Status` for that purpose.
 
 The ``status`` property will default to ``200 OK``.
 
@@ -28,7 +28,7 @@ Reason phrase
 
 The reason phrase provide a textual description for the status code. If
 ``null``, which is the default, it will be generated using
-:valadoc:`libsoup-2.4/Soup.Status.get_phrase`. It is written along with the
+:valadoc:`libsoup-3.0/Soup.Status.get_phrase`. It is written along with the
 status line if ``write_head`` or ``write_head_async`` is invoked.
 
 ::
@@ -50,7 +50,7 @@ signal.
 Headers
 -------
 
-The response headers can be accessed as a :valadoc:`libsoup-2.4/Soup.MessageHeaders`
+The response headers can be accessed as a :valadoc:`libsoup-3.0/Soup.MessageHeaders`
 from the ``headers`` property.
 
 ::

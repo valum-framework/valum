@@ -28,7 +28,7 @@ returned to perform a specific task:
     public HandlerCallback middleware (/* parameters here */) {
         return (req, res, next, ctx) => {
             var referer = req.headers.get_one ("Referer");
-            ctx["referer"] = new Soup.URI (referer);
+            ctx["referer"] = Uri.parse (referer, UriFlags.NONE);
             return next ();
         };
     }

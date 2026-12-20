@@ -109,7 +109,7 @@ app.get ("/cookies", (req, res) => {
 	} else {
 		var cookies = new StringBuilder ();
 		foreach (var cookie in req.cookies) {
-			cookies.append_printf ("%s: %s\n", cookie.name, cookie.value);
+			cookies.append_printf ("%s: %s\n", cookie.get_name (), cookie.get_value ());
 		}
 		return res.expand_utf8 (cookies.str);
 	}
@@ -118,8 +118,8 @@ app.get ("/cookies", (req, res) => {
 app.scope ("/cookie", (inner) => {
 	inner.get ("/<name>", (req, res, next, context) => {
 		foreach (var cookie in req.cookies)
-			if (cookie.name == context["name"].get_string ())
-				return res.expand_utf8 ("%s\n".printf (cookie.value));
+			if (cookie.get_name () == context["name"].get_string ())
+				return res.expand_utf8 ("%s\n".printf (cookie.get_value ()));
 		return res.end ();
 	});
 
