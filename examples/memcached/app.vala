@@ -15,14 +15,32 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * A tiny key-value HTTP API backed by memcached:
+ *
+ *   PUT    /<key>  store the request body
+ *   GET    /<key>  read it back
+ *   DELETE /<key>  remove it
+ *
+ * Start a memcached server on localhost (default port 11211), then:
+ *
+ *   ./build/examples/memcached/memcached
+ *   curl -X PUT -d 'Hello world!' http://127.0.0.1:3003/greeting
+ *   curl http://127.0.0.1:3003/greeting
+ */
+
 using Valum;
 using VSGI;
 
 var app       = new Router ();
+// connect to the memcached server, see libmemcached_configuration(3)
 var memcached = new Memcached.Context.from_configuration ("--SERVER=localhost".data);
 
+// 'basic' turns the status codes thrown below (ClientError, Success, ...)
+// into HTTP responses
 app.use (basic ());
 
+// read a value, '404 Not Found' if the key is missing
 app.get ("/<key>", (req, res, next, context) => {
 	var key = context["key"].get_string ();
 
@@ -40,6 +58,7 @@ app.get ("/<key>", (req, res, next, context) => {
 	}
 });
 
+// store the request body under the key, '201 Created' on success
 app.put ("/<key>", (req, res, next, context) => {
 	var key = context["key"].get_string ();
 
@@ -53,6 +72,7 @@ app.put ("/<key>", (req, res, next, context) => {
 	}
 });
 
+// remove a key, '204 No Content' on success
 app.delete ("/<key>", (req, res, next, context) => {
 	var key = context["key"].get_string ();
 
@@ -68,5 +88,5 @@ app.delete ("/<key>", (req, res, next, context) => {
 	}
 });
 
-
+// serve the application over HTTP on port 3003
 Server.@new ("http", handler: app).run ();
