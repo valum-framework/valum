@@ -15,17 +15,38 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * A tour of Valum features: routing, scopes, middlewares, content
+ * negotiation, templates (CTPL), static files, cookies, forms, multipart
+ * uploads, compression, server-sent events, WebSockets and more.
+ *
+ * Run it from the root of the source tree so that the static files are
+ * found ('examples/app/static' is a relative path):
+ *
+ *   ./build/examples/app/app
+ *
+ * then open http://127.0.0.1:3003/ and follow the links.
+ */
+
 using Valum;
 using Valum.ContentNegotiation;
 using Valum.ServerSentEvents;
 using VSGI;
 
+/**
+ * Build a handler from a callback that only produces a string: the string is
+ * written as the response body. This shows how to compose handlers with
+ * 'respond_with'.
+ */
 public HandlerCallback respond_with_text (RespondWithCallback<string> respond) {
 	return respond_with<string> (respond, (req, res, next, ctx, text) => {
 		return res.expand_utf8 (text);
 	});
 }
 
+/**
+ * Middlewares can also be classes: 'fire' is invoked like any handler.
+ */
 public class FooMiddleware : Middleware {
 
 	public override bool fire (Request req, Response res, NextCallback next, Context ctx) throws Error {
@@ -35,9 +56,14 @@ public class FooMiddleware : Middleware {
 
 var app = new Router ();
 
+// 'basic' turns thrown status codes (ClientError, Redirection, ...) into
+// HTTP responses and 'decode' transparently decodes compressed request
+// bodies (e.g. 'Content-Encoding: gzip')
 app.use (basic ());
 app.use (decode ());
 
+// a middleware is a handler that does some work and calls 'next' to give
+// the hand to the following routes: here, default headers are set
 app.use ((req, res, next) => {
 	res.headers.append ("Server", "Valum/1.0");
 	HashTable<string, string>? @params = new HashTable<string, string> (str_hash, str_equal);
@@ -46,6 +72,7 @@ app.use ((req, res, next) => {
 	return next ();
 });
 
+// render a custom page for any '404 Not Found' raised by the routes below
 app.use (status (Soup.Status.NOT_FOUND, (req, res, next, context, err) => {
 	var template = new View.from_stream (resources_open_stream ("/templates/404.html", ResourceLookupFlags.NONE));
 	template.environment.push_string ("message", err.message);
@@ -56,16 +83,21 @@ app.use (status (Soup.Status.NOT_FOUND, (req, res, next, context, err) => {
 	return template.to_stream (res.body);
 }));
 
+// render the home page from a CTPL template embedded in GResources
 app.get ("/", (req, res, next) => {
 	var template = new View.from_resources ("/templates/home.html");
 	return template.to_stream (res.body);
 });
 
+// write the response asynchronously: the handler returns before the body
+// is sent
 app.get ("/async", (req, res) => {
 	res.expand_utf8_async.begin ("Hello world!");
 	return true;
 });
 
+// 'sequence' chains two handlers: the first one compresses the response
+// body, the second one writes into it
 app.get ("/gzip", sequence ((req, res, next) => {
 	res.headers.replace ("Content-Encoding", "gzip");
 	res.convert (new ZlibCompressor (ZlibCompressorFormat.GZIP));
@@ -83,6 +115,7 @@ app.use ((req, res, next) => {
 	return next ();
 });
 
+// echo the request headers
 app.get ("/headers", (req, res) => {
 	var headers = new StringBuilder ();
 	req.headers.foreach ((name, header) => {
@@ -91,6 +124,7 @@ app.get ("/headers", (req, res) => {
 	return res.expand_utf8 (headers.str);
 });
 
+// echo the query string parameters, e.g. /query?a=b&c=d
 app.get ("/query", (req, res) => {
 	if (req.query == null) {
 		return res.expand_utf8 ("null");
@@ -103,6 +137,7 @@ app.get ("/query", (req, res) => {
 	}
 });
 
+// list the cookies sent by the client
 app.get ("/cookies", (req, res) => {
 	if (req.cookies == null) {
 		return res.expand_utf8 ("null");
@@ -115,6 +150,8 @@ app.get ("/cookies", (req, res) => {
 	}
 });
 
+// read and set a single cookie:
+//   curl -X POST -d value http://127.0.0.1:3003/cookie/name
 app.scope ("/cookie", (inner) => {
 	inner.get ("/<name>", (req, res, next, context) => {
 		foreach (var cookie in req.cookies)
@@ -130,6 +167,7 @@ app.scope ("/cookie", (inner) => {
 	});
 });
 
+// show a form and decode its 'application/x-www-form-urlencoded' payload
 app.scope ("/urlencoded-data", (inner) => {
 	inner.get ("", (req, res) => {
 		res.headers.set_content_type ("text/html", null);
@@ -159,6 +197,8 @@ app.scope ("/urlencoded-data", (inner) => {
 	});
 });
 
+// 'tee' copies everything written in the response body into another
+// stream, here a memory buffer that gets logged
 app.get ("/tee", (req, res) => {
 	var buffer = new MemoryOutputStream (null, realloc, free);
 	res.tee (buffer);
@@ -169,10 +209,12 @@ app.get ("/tee", (req, res) => {
 	}
 });
 
-app.scope ("/multipart", () => {
-	app.use (accept ("text/html"));
-
-	app.get ("", (req, res) => {
+// show a form and stream back each part of a 'multipart/form-data' upload
+app.scope ("/multipart", (inner) => {
+	// set 'Content-Type' per route: a middleware registered with 'use' in a
+	// scope would apply to every route declared after it, not only this scope
+	inner.get ("", (req, res) => {
+		res.headers.set_content_type ("text/html", null);
 		return res.expand_utf8 ("""<!DOCTYPE html>
 		<html>
 		  <head>
@@ -189,7 +231,8 @@ app.scope ("/multipart", () => {
 		</html>""");
 	});
 
-	app.post ("", multipart ((req, res, next, ctx, mis) => {
+	inner.post ("", multipart ((req, res, next, ctx, mis) => {
+		res.headers.set_content_type ("text/html", null);
 		var i = 1;
 		Soup.MessageHeaders? part_headers;
 		while (mis.next_part (out part_headers)) {
@@ -211,18 +254,23 @@ app.get ("/hello/", (req, res) => {
 	return res.expand_utf8 ("Hello world!");
 });
 
+// a rule can match several HTTP methods at once
 app.rule (Method.GET | Method.POST, "/get-and-post", (req, res) => {
 	return res.expand_utf8 ("Matches GET and POST");
 });
 
+// echo the HTTP method
 app.rule (Method.GET, "/custom-method", (req, res) => {
 	return res.expand_utf8 (req.method);
 });
 
+// '<id>' captures a path segment, available in the routing context
 app.get ("/hello/<id>", (req, res, next, context) => {
 	return res.expand_utf8 ("hello %s!".printf (context["id"].get_string ()));
 });
 
+// typed parameter ('int') and an optional group: matches '/users/5' and
+// '/users/5/edit'
 app.get ("/users/<int:id>(/<action>)?", (req, res, next, context) => {
 	var id     = context["id"].get_string ();
 	var test   = "action" in context ? context["action"].get_string () : "index";
@@ -234,12 +282,14 @@ app.get ("/users/<int:id>(/<action>)?", (req, res, next, context) => {
 	return true;
 });
 
+// register a custom parameter type, defined by a regular expression
 app.register_type ("permutations", /abc|acb|bac|bca|cab|cba/);
 
 app.get ("/custom-route-type/<permutations:p>", (req, res, next, context) => {
 	return res.expand_utf8 (context["p"].get_string ());
 });
 
+// '?' makes the preceding character optional
 app.get ("/trailing-slash/?", (req, res) => {
 	if (req.uri.get_path ().has_suffix ("/")) {
 		return res.expand_utf8 ("It has it!");
@@ -248,6 +298,8 @@ app.get ("/trailing-slash/?", (req, res) => {
 	}
 });
 
+// routes can also be matched by a regular expression, an exact path or
+// any custom predicate on the request
 app.regex (Method.GET, /\/custom-regular-expression/, (req, res) => {
 	return res.expand_utf8 ("This route was matched using a custom regular expression.");
 });
@@ -276,6 +328,7 @@ app.scope ("/admin", (adm) => {
 	});
 });
 
+// status codes are thrown as errors and turned into responses by 'basic'
 app.get ("/redirect", (req, res) => {
 	throw new Redirection.MOVED_TEMPORARILY ("http://example.com");
 });
@@ -284,6 +337,7 @@ app.get ("/not-found", (req, res) => {
 	throw new ClientError.NOT_FOUND ("This status were thrown and handled by a status handler.");
 });
 
+// a second router, mounted below in two different ways
 var api = new Router ();
 
 api.get ("/<name>", (req, res, next, context) => {
@@ -291,10 +345,12 @@ api.get ("/<name>", (req, res, next, context) => {
 	return res.expand_utf8 (name);
 });
 
-// delegate all requests which path starts with '/repository'
+// delegate requests made on the 'api' subdomain (e.g. api.localhost) and
+// requests which path starts with '/repository' to the 'api' router
 app.use (subdomain ("api", api.handle));
 app.use (basepath ("/repository", api.handle));
 
+// 'next' gives the hand to the next matching route
 app.get ("/next", (req, res, next) => {
 	return next ();
 });
@@ -303,12 +359,14 @@ app.get ("/next", (req, res) => {
 	return res.expand_utf8 ("Matched by the next route in the queue.");
 });
 
+// 'sequence' is the explicit way of chaining handlers for a single route
 app.get ("/sequence", sequence ((req, res, next) => {
 	return next ();
 }, (req, res) => {
 	return res.expand_utf8 ("Hello world!");
 }));
 
+// the routing context carries state from one handler to the next
 app.get ("/state", (req, res, next, context) => {
 	context["state"] = "I have been passed!";
 	return next ();
@@ -318,7 +376,7 @@ app.get ("/state", (req, res, next, context) => {
 	return res.expand_utf8 (context["state"].get_string ());
 });
 
-// Ctpl template rendering
+// render an inline CTPL template, see 'view.vala'
 app.get ("/ctpl/<foo>/<bar>", (req, res, next, context) => {
 	var tpl = new View.from_string ("""
 	   <p>hello {foo}</p>
@@ -339,10 +397,12 @@ app.get ("/ctpl/<foo>/<bar>", (req, res, next, context) => {
 	return tpl.to_stream (res.body);
 });
 
-// serve static resource using a path route parameter
+// serve static files ('<path:path>' captures the rest of the path, slashes
+// included); bootstrap and jquery are fetched there by bower at build time
 app.get ("/static/<path:path>", Static.serve_from_file (File.new_for_path ("examples/app/static"),
                                                         Static.ServeFlags.ENABLE_ETAG));
 
+// push events to the client: one now and one 5 seconds later
 app.get ("/server-sent-events", stream_events ((req, send) => {
 	send (null, "now!");
 	GLib.Timeout.add_seconds (5, () => {
@@ -355,6 +415,7 @@ app.get ("/server-sent-events", stream_events ((req, send) => {
 	});
 }));
 
+// pick the response format from the 'Accept' header
 app.get ("/negotiate", accept ("application/json, text/xml", (req, res, next, ctx, content_type) => {
 	switch (content_type) {
 		case "application/json":
@@ -366,6 +427,7 @@ app.get ("/negotiate", accept ("application/json, text/xml", (req, res, next, ct
 	}
 }));
 
+// negotiate the charset and the content encoding (compression)
 app.get ("/negotiate-charset", accept_charset ("utf-8", (req, res) => {
 	return res.expand_utf8 ("Héllo world!");
 }));
@@ -374,14 +436,18 @@ app.get ("/negotiate-encoding", accept_encoding ("gzip, deflate", (req, res, nex
 	return res.expand_utf8 ("Hello world! (compressed with %s)".printf (encoding));
 }));
 
+// HTTP basic authentication: any user name with the password '1234'
 app.get ("/auth", authenticate (new BasicAuthentication (""), (a) => {
 	return a.challenge_with_password ("1234");
 }, (req, res, next, ctx, username) => {
 	return res.expand_utf8 ("Hello %s!".printf (username));
 }));
 
+// forward to a class-based middleware
 app.get ("/middleware", accept ("text/plain", forward_with<string> (new FooMiddleware ().fire)));
 
+// upgrade the connection to a WebSocket, send a greeting and close it as
+// soon as the client sends a message
 app.get ("/websocket", websocket ({}, (req, res, next, ctx, ws) => {
 	ws.message.connect ((type, msg) => {
 		print ("incoming message: %s\n".printf ((string) msg.get_data ()));
@@ -397,4 +463,5 @@ app.get ("/websocket", websocket ({}, (req, res, next, ctx, ws) => {
 	return true;
 }));
 
+// serve the application over HTTP on port 3003 (see '--help' for options)
 Server.@new ("http", handler: app).run ();

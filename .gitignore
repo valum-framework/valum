@@ -12,3 +12,7 @@ build/
 devenv.local.nix
 devenv.local.yaml
 .direnv/
+
+# fetched by bower when building examples/app
+examples/app/static/bootstrap/
+examples/app/static/jquery/
