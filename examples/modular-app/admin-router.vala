@@ -18,17 +18,30 @@
 using Valum;
 using VSGI;
 
+/**
+ * Routes of the administration area, protected by a password.
+ *
+ * This is a demonstration only: the password ('1234') and the cookie signing
+ * key are hard-coded, a real application would load them from its
+ * configuration.
+ */
 public class AdminRouter : Router {
 
 	construct {
+		// every request goes through 'authenticate' first
 		use (authenticate);
 		rule (Method.GET | Method.POST, "/admin/view", view);
 	}
 
 	/**
 	 * Verify the user credentials and perform an authentication.
+	 *
+	 * An authenticated user carries a signed 'session' cookie. Otherwise, a
+	 * correct password posted from the login form sets that cookie; anything
+	 * else gets the login form.
 	 */
 	public bool authenticate (Request req, Response res, NextCallback next) throws Error {
+		// the signature proves that the cookie was issued by this server
 		string @value;
 		req.lookup_signed_cookie ("session", ChecksumType.SHA256, "impossible to break".data, out @value);
 		if (@value == "admin") {

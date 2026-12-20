@@ -15,15 +15,28 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * Split an application into several routers, one per area, each in its own
+ * file ('user-router.vala', 'admin-router.vala'), and mount them in a main
+ * router.
+ *
+ *   ./build/examples/modular-app/modular-app
+ *
+ * then open http://127.0.0.1:3003/.
+ */
+
 using Valum;
 using Valum.ContentNegotiation;
 using VSGI;
 
 var app = new Router ();
 
+// 'basic' turns thrown status codes into HTTP responses and 'accept'
+// negotiates the 'Content-Type' of the response
 app.use (basic ());
 app.use (accept ("text/html"));
 
+// the home page links to both areas
 app.get ("/", (req, res) => {
 	return res.expand_utf8 (
 	"""
@@ -37,7 +50,11 @@ app.get ("/", (req, res) => {
 	""");
 });
 
+// delegate every request below '/user/' and '/admin/' to the corresponding
+// router: a router is itself a handler. The sub-routers match on full paths,
+// so their routes start with '/user' and '/admin' too.
 app.rule (Method.ANY, "/user/*", new UserRouter ().handle);
 app.rule (Method.ANY, "/admin/*", new AdminRouter ().handle);
 
+// serve the application over HTTP on port 3003
 Server.@new ("http", handler: app).run ();
