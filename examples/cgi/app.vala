@@ -15,12 +15,28 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * The same 'Hello world!' application, served through CGI.
+ *
+ * With CGI, the web server spawns the program for every request and passes
+ * the request in environment variables and stdin; the response is written
+ * on stdout. Build with '-D enable_examples=true' into the 'build' directory
+ * and, from the root of the source tree, run:
+ *
+ *   lighttpd -D -f examples/cgi/lighttpd.conf
+ *
+ * then open http://127.0.0.1:3003/app.cgi/ (the route matches the path after the
+ * script name).
+ */
+
 using Valum;
 using Valum.ContentNegotiation;
 using VSGI;
 
 var app = new Router ();
 
+// 'basic' turns thrown status codes into HTTP responses and 'accept'
+// negotiates the 'Content-Type' of the response
 app.use (basic ());
 app.use (accept ("text/plain"));
 
@@ -28,4 +44,5 @@ app.get ("/", (req, res) => {
 	return res.expand_utf8 ("Hello world!");
 });
 
+// load the 'cgi' server implementation and handle the request
 Server.@new ("cgi", handler: app).run ();
