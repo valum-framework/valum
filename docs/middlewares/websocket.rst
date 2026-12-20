@@ -3,8 +3,8 @@ WebSocket
 
 .. versionadded:: 0.4
 
-Valum support WebSocket via :valadoc:`libsoup-2.4/Soup.WebsocketConnection`
-implementation if libsoup-2.4 (>=2.50) is installed.
+Valum support WebSocket via :valadoc:`libsoup-3.0/Soup.WebsocketConnection`
+implementation.
 
 .. note::
 

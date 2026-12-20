@@ -62,7 +62,7 @@ Valum has a two layer architecture: VSGI a middleware that abstract away various
      - streaming-first API
      - listen on multiple interfaces (e.g. port, UNIX socket, file descriptor)
        with tight [GIO](https://developer.gnome.org/gio/stable/) integration
-     - support [libsoup-2.4 built-in HTTP server](https://wiki.gnome.org/Projects/libsoup), CGI,
+     - support [libsoup-3.0 built-in HTTP server](https://wiki.gnome.org/Projects/libsoup), CGI,
        [FastCGI](http://www.fastcgi.com/drupal/) and [SCGI](https://python.ca/scgi/) out of the box
      - support plugin for custom server implementation
      - `fork` to scale on multi-core architecture

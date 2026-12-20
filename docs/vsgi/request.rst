@@ -9,7 +9,7 @@ Method
 
 .. deprecated:: 0.3
 
-    libsoup-2.4 provide an enumeration of valid HTTP methods and this will be
+    libsoup-3.0 provide an enumeration of valid HTTP methods and this will be
     removed once exposed in their Vala API.
 
 The ``Request`` class provides constants for the following HTTP methods:
@@ -44,14 +44,14 @@ Additionally, an array of supported HTTP methods is provided by
 Headers
 -------
 
-Request headers are implemented with :valadoc:`libsoup-2.4/Soup.MessageHeaders`
+Request headers are implemented with :valadoc:`libsoup-3.0/Soup.MessageHeaders`
 and can be accessed from the ``headers`` property.
 
 ::
 
     var accept = req.headers.get_one ("Accept");
 
-libsoup-2.4 provides a very extensive set of utilities to process the
+libsoup-3.0 provides a very extensive set of utilities to process the
 information contained in headers.
 
 ::
@@ -131,7 +131,7 @@ freeing a file resource.
 Form
 ~~~~
 
-:valadoc:`libsoup-2.4/Soup.Form` can be used to parse ``application/x-www-form-urlencoded``
+:valadoc:`libsoup-3.0/Soup.Form` can be used to parse ``application/x-www-form-urlencoded``
 format, which is submitted by Web browsers.
 
 ::
@@ -142,7 +142,7 @@ Multipart body
 ~~~~~~~~~~~~~~
 
 Multipart body support is planned in a future minor release, more information
-on `issue #81`_. The implementation will be similar to :valadoc:`libsoup-2.4/Soup.MultipartInputStream`
+on `issue #81`_. The implementation will be similar to :valadoc:`libsoup-3.0/Soup.MultipartInputStream`
 and provide part access with a filter approach.
 
 .. _issue #81: https://github.com/valum-framework/valum/issues/81

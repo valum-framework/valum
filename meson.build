@@ -10,10 +10,10 @@ add_project_arguments(['--enable-experimental',
                        '--vapidir=' + meson.current_source_dir() + '/vapi'],
                       language: 'vala')
 
-glib = dependency('glib-2.0', version: '>=2.56')
-gobject = dependency('gobject-2.0', version: '>=2.56')
-gio = dependency('gio-2.0', version: '>=2.56')
-soup = dependency('libsoup-2.4', version: '>=2.62')
+glib = dependency('glib-2.0', version: '>=2.66')
+gobject = dependency('gobject-2.0', version: '>=2.66')
+gio = dependency('gio-2.0', version: '>=2.66')
+soup = dependency('libsoup-3.0', version: '>=3.0')
 vsgi = dependency('vsgi', fallback: ['vsgi', 'vsgi_dep'])
 
 vala_defines = []

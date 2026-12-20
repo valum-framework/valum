@@ -405,7 +405,7 @@ namespace Valum {
 					var head = new StringBuilder ();
 
 					head.append_printf ("%s %s HTTP/%s\r\n", req.method,
-					                                         req.uri.to_string (true),
+					                                         uri_path_and_query (req.uri),
 					                                         req.http_version == Soup.HTTPVersion.@1_0 ? "1.0" : "1.1");
 
 					req.headers.@foreach ((name, header) => {
@@ -461,7 +461,7 @@ namespace Valum {
 					}
 				}
 
-				throw new ClientError.NOT_FOUND ("The request URI '%s' was not found.", req.uri.to_string (true));
+				throw new ClientError.NOT_FOUND ("The request URI '%s' was not found.", uri_path_and_query (req.uri));
 			}, new Context.with_parent (context));
 		}
 

@@ -347,7 +347,7 @@ system defined previously.
     });
 
 The following example deal with a ``POST`` request providing using
-:valadoc:`libsoup-2.4/Soup.Form` to decode the payload.
+:valadoc:`libsoup-3.0/Soup.Form` to decode the payload.
 
 ::
 

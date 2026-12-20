@@ -23,17 +23,17 @@ var app = new Router ();
 
 var openweathermap = new Soup.Session ();
 
-openweathermap.prefetch_dns ("api.openweathermap.org", null, null);
-
-openweathermap.authenticate.connect ((msg, auth) => {
-    auth.authenticate ("client_id", "secret_id");
-});
-
 app.use (basic ());
 app.use (accept ("text/html"));
 
 app.get ("/", (req, res, next, ctx) => {
-	openweathermap.send_async.begin (new Soup.Message ("GET", "http://api.openweathermap.org/data/2.5/weather?q=Montreal&units=metric"),
+	var msg = new Soup.Message ("GET", "http://api.openweathermap.org/data/2.5/weather?q=Montreal&units=metric");
+	msg.authenticate.connect ((auth, retrying) => {
+		auth.authenticate ("client_id", "secret_id");
+		return true;
+	});
+	openweathermap.send_async.begin (msg,
+	                                 Priority.DEFAULT,
 	                                 null,
 	                                 (obj, result) => {
 		var parser = new Json.Parser ();

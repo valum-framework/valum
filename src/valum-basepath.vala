@@ -41,11 +41,11 @@ namespace Valum {
 		return (req, res, next, context) => {
 			if (req.uri.get_path ().has_prefix (path)) {
 				var original_path = req.uri.get_path ();
-				req.uri.set_path (req.uri.get_path ().length > path.length ?
-				                  req.uri.get_path ().substring (path.length) : "/");
+				req.uri = uri_with_path (req.uri, req.uri.get_path ().length > path.length ?
+				                                  req.uri.get_path ().substring (path.length) : "/");
 				try {
 					return forward (req, res, () => {
-						req.uri.set_path (original_path);
+						req.uri = uri_with_path (req.uri, original_path);
 						var location = res.headers.get_one ("Location");
 						if (!res.head_written && location != null && location[0] == '/')
 							res.headers.replace ("Location", path + location);
@@ -62,7 +62,7 @@ namespace Valum {
 					}
 					throw err;
 				} finally {
-					req.uri.set_path (original_path);
+					req.uri = uri_with_path (req.uri, original_path);
 					var location = res.headers.get_one ("Location");
 					if (!res.head_written && location != null && location[0] == '/')
 						res.headers.replace ("Location", path + location);

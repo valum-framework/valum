@@ -95,3 +95,60 @@ namespace Valum {
 	                                            ServerError,
 	                                            Error;
 }
+
+namespace Valum {
+
+	/*
+	 * Replacements for helpers that were removed in libsoup-3.
+	 */
+
+	/**
+	 * ASCII case-insensitive string comparison.
+	 *
+	 * Replacement for 'Soup.str_case_equal' which was removed in libsoup-3.
+	 */
+	[Version (since = "0.4")]
+	public bool str_case_equal (string a, string b) {
+		return a.ascii_casecmp (b) == 0;
+	}
+
+	/**
+	 * ASCII case-insensitive string hash.
+	 *
+	 * Replacement for 'Soup.str_case_hash' which was removed in libsoup-3.
+	 */
+	[Version (since = "0.4")]
+	public uint str_case_hash (string s) {
+		return str_hash (s.ascii_down ());
+	}
+
+	/**
+	 * Copy a {@link GLib.Uri} with a different path since it is immutable.
+	 */
+	internal Uri uri_with_path (Uri uri, string path) {
+		return Uri.build_with_user (uri.get_flags (),
+		                            uri.get_scheme (),
+		                            uri.get_user (),
+		                            uri.get_password (),
+		                            uri.get_auth_params (),
+		                            uri.get_host (),
+		                            uri.get_port (),
+		                            path,
+		                            uri.get_query (),
+		                            uri.get_fragment ());
+	}
+
+	/**
+	 * Encoded path and query of a {@link GLib.Uri}, like 'Soup.URI.to_string (true)'.
+	 */
+	internal string uri_path_and_query (Uri uri) {
+		return Uri.join (uri.get_flags (), (string) null, null, null, -1, uri.get_path (), uri.get_query (), null);
+	}
+
+	/**
+	 * Host of a {@link GLib.Uri} with its port if it is not the default one.
+	 */
+	internal string uri_authority (Uri uri) {
+		return (uri.get_host () ?? "") + (uri.get_port () == -1 ? "" : ":%d".printf (uri.get_port ()));
+	}
+}

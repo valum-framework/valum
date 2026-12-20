@@ -32,7 +32,7 @@ public void test_server_sent_events_send () {
 
 	var req_body = new MemoryInputStream ();
 	var res_body = new MemoryOutputStream.resizable ();
-	var req = new Request (null, "GET", new Soup.URI ("http://127.0.0.1:3003/"), null, req_body);
+	var req = new Request (null, "GET", Uri.parse ("http://127.0.0.1:3003/", UriFlags.NONE), null, req_body);
 	var res = new Response (req, Soup.Status.OK, null, res_body);
 
 	try {
@@ -70,7 +70,7 @@ public void test_server_sent_events_send_multiline () {
 
 	var req_body = new MemoryInputStream ();
 	var res_body = new MemoryOutputStream.resizable ();
-	var req = new Request (null, "GET", new Soup.URI ("http://127.0.0.1:3003/"), null, req_body);
+	var req = new Request (null, "GET", Uri.parse ("http://127.0.0.1:3003/", UriFlags.NONE), null, req_body);
 	var res = new Response (req, Soup.Status.OK, null, res_body);
 
 	try {
@@ -106,7 +106,7 @@ public void test_server_sent_events_skip_on_head () {
 		assert_not_reached ();
 	}));
 
-	var req = new Request (null, "HEAD", new Soup.URI ("http://127.0.0.1:3003/"));
+	var req = new Request (null, "HEAD", Uri.parse ("http://127.0.0.1:3003/", UriFlags.NONE));
 	var res = new Response (req);
 
 	try {

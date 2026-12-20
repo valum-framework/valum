@@ -38,12 +38,12 @@ namespace Valum {
 
 			var connection = req.headers.get_one ("Connection");
 			if (connection == null ||
-				Soup.header_parse_list (connection).find_custom ("Upgrade", (a, b) => Soup.str_case_equal (a, b) ? 0 : 1) == null) {
+				Soup.header_parse_list (connection).find_custom ("Upgrade", (a, b) => str_case_equal (a, b) ? 0 : 1) == null) {
 				return next ();
 			}
 
 			var upgrade = req.headers.get_one ("Upgrade");
-			if (upgrade == null || !Soup.str_case_equal (upgrade, "websocket")) {
+			if (upgrade == null || !str_case_equal (upgrade, "websocket")) {
 				return next ();
 			}
 
@@ -79,7 +79,7 @@ namespace Valum {
 				// negotiate the protocol
 				foreach (var protocol in protocols) {
 					foreach (var client_protocol in Soup.header_parse_list (ws_protocol)) {
-						if (Soup.str_case_equal (protocol, client_protocol)) {
+						if (str_case_equal (protocol, client_protocol)) {
 							chosen_protocol = protocol;
 							break;
 						}
@@ -114,7 +114,8 @@ namespace Valum {
 				                                            req.uri,
 				                                            Soup.WebsocketConnectionType.SERVER,
 				                                            req.headers.get_one ("Origin"),
-				                                            chosen_protocol);
+				                                            chosen_protocol,
+				                                            new List<Soup.WebsocketExtension> ());
 
 				try {
 					forward (req, res, next, ctx, ws_conn);

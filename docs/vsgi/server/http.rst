@@ -1,7 +1,7 @@
 HTTP
 ====
 
-libsoup-2.4 provides a :valadoc:`libsoup-2.4/Soup.Server` that you can use to
+libsoup-3.0 provides a :valadoc:`libsoup-3.0/Soup.Server` that you can use to
 test your application or spawn workers in production.
 
 ::
@@ -13,7 +13,7 @@ test your application or spawn workers in production.
 Parameters
 ----------
 
-The implementation provides most parameters provided by :valadoc:`libsoup-2.4/Soup.Server`.
+The implementation provides most parameters provided by :valadoc:`libsoup-3.0/Soup.Server`.
 
 +-----------------------+-----------+-----------------------------------------+
 | Parameter             | Default   | Description                             |

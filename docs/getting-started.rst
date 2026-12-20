@@ -70,7 +70,7 @@ as flexible as waf, but it will handle most projects very well.
     glib_dep = dependency('glib-2.0')
     gobject_dep = dependency('gobject-2.0')
     gio_dep = dependency('gio-2.0')
-    soup_dep = dependency('libsoup-2.4')
+    soup_dep = dependency('libsoup-3.0')
     vsgi_dep = dependency('vsgi-0.3')   # or subproject('vsgi').get_variable('vsgi_dep')
     valum_dep = dependency('valum-0.3') # or subproject('valum').get_variable('valum_dep')
 

@@ -1,7 +1,3 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  # libsoup 2.4 was removed from nixpkgs after 25.05; valum and vsgi still
-  # need it, so the whole C toolchain comes from this release.
-  nixpkgs-soup2:
-    url: github:NixOS/nixpkgs/nixos-25.05

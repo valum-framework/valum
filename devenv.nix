@@ -1,14 +1,7 @@
-{ pkgs, inputs, config, ... }:
+{ pkgs, config, ... }:
 
 let
-  # All build inputs come from one nixpkgs release, so that glib, libsoup
-  # and friends agree on a single glib at build and run time.
-  soup2Pkgs = import inputs.nixpkgs-soup2 {
-    system = pkgs.stdenv.system;
-    config.permittedInsecurePackages = [ "libsoup-2.74.3" ];
-  };
-
-  buildTools = with soup2Pkgs; [
+  buildTools = with pkgs; [
     vala
     meson
     ninja
@@ -18,16 +11,17 @@ let
     valgrind
   ];
 
-  libraries = with soup2Pkgs; [
+  libraries = with pkgs; [
     glib
-    libsoup_2_4
+    glib-networking # TLS backend for libsoup 3 (https tests)
+    libsoup_3
     openssl # required by the vsgi subproject
   ];
 
   # Extra libraries for -D enable_examples=true (mirrors CI).
   # Note: examples/markdown targets discount 2.x (MKD_EMBED); nixpkgs ships
   # discount 3.x, so that example does not compile here.
-  exampleLibraries = with soup2Pkgs; [
+  exampleLibraries = with pkgs; [
     fcgi
     libgee
     ctpl
@@ -35,9 +29,7 @@ let
     libmemcached
     discount
     lua5_1
-    # examples/app fetches static assets with bower; this JS bower also
-    # shadows any unrelated `bower` binary on PATH.
-    nodePackages.bower
+    nodejs # runs bower, see scripts.bower
   ];
 in
 {
@@ -48,7 +40,15 @@ in
   # modules built in this checkout's build directory.
   env.VSGI_SERVER_PATH = "${config.devenv.root}/build/subprojects/vsgi/src/servers";
 
+  # libsoup 3 needs a GIO TLS module for https
+  env.GIO_EXTRA_MODULES = "${pkgs.glib-networking}/lib/gio/modules";
+
   scripts = {
+    # examples/app fetches static assets with bower, which nixpkgs no longer
+    # ships. This also shadows any unrelated `bower` on PATH.
+    bower.exec = ''
+      exec npx --yes bower@1.8.14 "$@"
+    '';
     # Extra meson options pass through, e.g. `valum-setup -D enable_examples=true`
     valum-setup.exec = ''
       meson setup "$@" build
