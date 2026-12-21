@@ -15,9 +15,23 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * 'Hello world!' with VSGI alone, the server interface Valum is built on.
+ *
+ * No router here: a single handler receives every request. It is
+ * asynchronous, so a slow client never blocks the other connections.
+ *
+ *   ./build/examples/vsgi/vsgi
+ *
+ * then open http://127.0.0.1:3003/.
+ */
+
 using VSGI;
 
-public class App : Handler  {
+/**
+ * Answer every request with 'Hello world!'.
+ */
+public class App : Handler {
 
 	public override async bool handle_async (Request req, Response res) throws Error {
 		res.headers.set_content_type ("text/plain", null);
@@ -26,5 +40,7 @@ public class App : Handler  {
 }
 
 public int main (string[] args) {
+	// load the 'http' server implementation and run it with the command-line
+	// arguments (see '--help')
 	return Server.@new ("http", handler: new App ()).run (args);
 }

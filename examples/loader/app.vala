@@ -15,13 +15,36 @@
  * along with Valum.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+/*
+ * A handler built as a loadable module.
+ *
+ * Instead of an executable, the application is a shared library that
+ * exposes a 'handler_init' function. The 'vsgi-loader' program (built with
+ * the vsgi subproject) loads it, instantiates the handler and serves it:
+ *
+ *   VSGI_SERVER_PATH=build/subprojects/vsgi/src/servers \
+ *   ./build/subprojects/vsgi/bin/vsgi-loader-0.4 \
+ *       --directory=build/examples/loader --server=http loader
+ *
+ * then open http://127.0.0.1:3003/. Options after '--' are forwarded to the
+ * server, see '--help'.
+ */
+
 using VSGI;
 
+/**
+ * Entry point looked up by the loader: it returns the type of the handler to
+ * instantiate.
+ */
 [ModuleInit]
 public Type handler_init (TypeModule type_module) {
 	return typeof (MyApp);
 }
 
+/**
+ * A bare VSGI handler: no router, just a function of a request and a
+ * response.
+ */
 public class MyApp : Handler {
 
 	public override bool handle (Request req, Response res) throws Error {
