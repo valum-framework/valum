@@ -131,7 +131,7 @@ public void test_route_from_rule_optional () {
  * @since 0.1
  */
 public void test_route_from_regex () {
-	var route   = new RegexRoute (Method.GET, /\/(?<id>\d+)/, (req, res) => { return true; });
+	var route   = new RegexRoute (Method.GET, /\/(?<id>\d+)/, (req, res) => { return true; }); // vala-lint=space-before-paren
 	var req     = new Request (null, "GET", new Soup.URI ("http://localhost/5"));
 	var context = new Context ();
 
@@ -147,7 +147,7 @@ public void test_route_from_regex () {
  * @since 0.2
  */
 public void test_route_from_regex_multiple_captures () {
-	var route   = new RegexRoute (Method.GET, /\/(?<action>\w+)\/(?<id>\d+)/, (req, res) => { return true; });
+	var route   = new RegexRoute (Method.GET, /\/(?<action>\w+)\/(?<id>\d+)/, (req, res) => { return true; }); // vala-lint=space-before-paren
 	var req     = new Request (null, "GET", new Soup.URI ("http://localhost/user/5"));
 	var context = new Context ();
 

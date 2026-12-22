@@ -630,7 +630,7 @@ public int main (string[] args) {
 		var router = new Router ();
 
 		router.scope ("/test/", (test) => {
-			test.regex (Method.GET, /(?<id>\d+)/, (req, res) => { return true; });
+			test.regex (Method.GET, /(?<id>\d+)/, (req, res) => { return true; }); // vala-lint=space-before-paren
 		});
 
 		var route = router.routes.get_end_iter ().prev ().@get () as RegexRoute;

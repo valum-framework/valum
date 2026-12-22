@@ -66,7 +66,7 @@ namespace Valum {
 		                  owned HandlerCallback    handler) throws RegexError {
 			var pattern = new StringBuilder ();
 
-			var @params = /([\*\?\(\)]|<(?:\w+:)?\w+>)/.split_full (rule);
+			var @params = /([\*\?\(\)]|<(?:\w+:)?\w+>)/.split_full (rule); // vala-lint=space-before-paren
 
 			pattern.append_c ('^');
 
@@ -104,7 +104,7 @@ namespace Valum {
 
 		public override string to_url_from_hash (HashTable<string, string>? @params = null) {
 			var url    = new StringBuilder ();
-			var pieces = /([\*\?\(\)]|<(?:\w+:)?\w+>)/.split (rule);
+			var pieces = /([\*\?\(\)]|<(?:\w+:)?\w+>)/.split (rule); // vala-lint=space-before-paren
 
 			// TODO: check the group depth and immediate '?' after parameters
 			var missing         = false;

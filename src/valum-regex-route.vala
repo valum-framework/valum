@@ -50,7 +50,7 @@ namespace Valum {
 			// extract the captures from the regular expression
 			var _captures = new SList<string> ();
 			MatchInfo capture_match_info;
-			if (/\(\?<(\w+)>.+?\)/.match (regex.get_pattern (), 0, out capture_match_info)) {
+			if (/\(\?<(\w+)>.+?\)/.match (regex.get_pattern (), 0, out capture_match_info)) { // vala-lint=space-before-paren
 				try {
 					do {
 						_captures.append (capture_match_info.fetch (1));
