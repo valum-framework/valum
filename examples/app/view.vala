@@ -187,7 +187,7 @@ public class View {
 	 */
 	public void push_map (string key, Map<string, Value?> map) {
 		map.map_iterator ().foreach ((k, v) => {
-			this.push_value ("%s_%s".printf(       key, k), v);
+			this.push_value ("%s_%s".printf (key, k), v);
 			return true;
 		});
 	}
