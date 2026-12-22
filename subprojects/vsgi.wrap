@@ -1,4 +1,4 @@
 [wrap-git]
 directory=vsgi
 url=https://github.com/valum-framework/vsgi.git
-revision=libsoup3
+revision=26bf253f737dd69c39929a9b1aefdd20bf7aa53d

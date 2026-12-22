@@ -1,21 +1,25 @@
 FROM ubuntu:24.04
 
-MAINTAINER Guillaume Poirier-Morency <guillaumepoiriermorency@gmail.com>
+LABEL maintainer="Guillaume Poirier-Morency <guillaumepoiriermorency@gmail.com>"
 
-RUN apt-get update && apt-get install -y \
+# meson comes from apt: pip refuses to install into the system Python
+# (PEP 668), and an unpinned pip install pulls whatever is latest.
+# git and ca-certificates are needed to fetch the vsgi subproject.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
+    ca-certificates                      \
+    git                                  \
+    glib-networking                      \
     libfcgi-dev                          \
     libglib2.0-dev                       \
     libsoup-3.0-dev                      \
     libssl-dev                           \
+    meson                                \
     ninja-build                          \
-    python3-pip                          \
     unzip                                \
     valac                                \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip3 install meson
-
 WORKDIR /valum
 ADD . .
 
-RUN mkdir build && meson --prefix=/usr --buildtype=release . build && ninja -C build && ninja -C build test && ninja -C build install
+RUN meson setup --prefix=/usr --buildtype=release build && ninja -C build && meson test -C build && ninja -C build install

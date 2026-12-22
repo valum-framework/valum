@@ -1,0 +1,7 @@
+.git
+build
+.devenv*
+.direnv
+devenv.local.*
+subprojects/vsgi
+subprojects/.wraplock
